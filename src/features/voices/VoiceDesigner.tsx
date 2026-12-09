@@ -2,6 +2,7 @@
 // from it with different seeds, pick one by ear and fix it as a voice file (`speech voice` on that take,
 // with the sample sentence as its transcript), so every later line has the same voice.
 import { useEffect, useState } from "react";
+import { askConfirm } from "../../lib/dialog";
 import { ipc } from "../../lib/ipc";
 import { plainText, uid } from "../../lib/text";
 import type { JobSpec } from "../../lib/types";
@@ -137,9 +138,9 @@ export function VoiceDesigner() {
     if (
       asr !== undefined &&
       !saidAll(asr, sample) &&
-      !confirm(
+      !(await askConfirm(
         `この候補は試し読みの文を最後まで読んでいない可能性があります（認識結果: 「${asr}」）。\n書き起こしと音声が食い違うとボイスの品質が下がります。それでも固定しますか？`,
-      )
+      ))
     )
       return;
     setBusy(true);

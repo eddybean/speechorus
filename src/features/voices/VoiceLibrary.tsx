@@ -1,6 +1,7 @@
 // Voice library: reference WAV → automatic transcription → `speech voice` → .voice.gguf.
 import { useEffect, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
+import { askConfirm } from "../../lib/dialog";
 import { ipc } from "../../lib/ipc";
 import { PlayButton } from "../../app/PlayButton";
 import type { Voice } from "../../lib/types";
@@ -269,7 +270,7 @@ function VoiceRow({ v }: { v: Voice }) {
         <button
           className="danger"
           onClick={async () => {
-            if (!confirm(`ボイス「${v.name}」を削除しますか？`)) return;
+            if (!(await askConfirm(`ボイス「${v.name}」を削除しますか？`))) return;
             await ipc.voiceDelete(v.id);
             await app().refreshVoices();
           }}

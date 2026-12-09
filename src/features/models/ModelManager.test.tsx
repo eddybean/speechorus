@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { ModelManager, fetchedIrodori, fetchedState } from "./ModelManager";
 import { useApp } from "../../store/app";
 import { ipc } from "../../lib/ipc";
+import { askConfirm } from "../../lib/dialog";
 import type { AdapterDescriptor, AppSettings, ModelProfile } from "../../lib/types";
 
+vi.mock("../../lib/dialog", () => ({ askConfirm: vi.fn() }));
 vi.mock("../../lib/ipc", () => ({
   ipc: {
     listDevices: vi.fn(async () => ({ devices: [] })),
@@ -93,6 +95,21 @@ describe("ModelManager", () => {
     const calls = saveSettings.mock.calls;
     const saved = calls[calls.length - 1]?.[0];
     expect(saved?.profiles.find((p) => p.id === "p2")?.env ?? {}).toEqual({});
+  });
+
+  it("deletes a profile only after OK is pressed (D-63)", async () => {
+    let answer!: (ok: boolean) => void;
+    const ask = vi.mocked(askConfirm).mockImplementation(() => new Promise((r) => (answer = r)));
+    render(<ModelManager />);
+    fireEvent.click(screen.getByRole("button", { name: "削除" }));
+    expect(ask).toHaveBeenCalledTimes(1);
+    expect(saveSettings).not.toHaveBeenCalled();
+    await act(async () => answer(false));
+    expect(saveSettings).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "削除" }));
+    await act(async () => answer(true));
+    expect(saveSettings.mock.calls[0]?.[0].profiles.map((p) => p.id)).toEqual(["p2"]);
   });
 
   it("offers only fetched Irodori models, and sends a profile with a missing one to the catalog (D-59)", async () => {
