@@ -41,6 +41,7 @@
         "varsIgnorePattern": "^_"
       }
     ],
+    "no-alert": "error",
     "preserve-caught-error": "error",
     "typescript/ban-ts-comment": "error",
     "typescript/no-array-constructor": "error",

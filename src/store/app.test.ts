@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ipc } from "../lib/ipc";
+import { askConfirm } from "../lib/dialog";
 import { memoryBlockedText, memoryConfirmText, useApp } from "./app";
 import type { MemoryCheck, StartResult } from "../lib/types";
 
+vi.mock("../lib/dialog", () => ({ askConfirm: vi.fn() }));
 vi.mock("../lib/ipc", () => ({
   inTauri: false,
   joinPath: (...p: string[]) => p.join("/"),
@@ -25,16 +27,17 @@ const check = (over: Partial<MemoryCheck> = {}): MemoryCheck => ({
   ...over,
 });
 const start = vi.mocked(ipc.engineStart);
+const ask = vi.mocked(askConfirm);
 
 describe("startEngine and the memory check (D-58)", () => {
   beforeEach(() => {
     start.mockReset();
+    ask.mockReset();
     useApp.setState({ settings: null, notices: [] });
   });
 
   it("starts at once when it fits", async () => {
     start.mockResolvedValueOnce({ status: "started" });
-    const ask = vi.spyOn(window, "confirm");
     await useApp.getState().startEngine("p1");
     expect(start).toHaveBeenCalledTimes(1);
     expect(ask).not.toHaveBeenCalled();
@@ -43,12 +46,12 @@ describe("startEngine and the memory check (D-58)", () => {
   it("asks, and starts again with confirmed only on yes", async () => {
     const r: StartResult = { status: "confirm", check: check() };
     start.mockResolvedValue(r);
-    const ask = vi.spyOn(window, "confirm").mockReturnValueOnce(false);
+    ask.mockResolvedValueOnce(false);
     await useApp.getState().startEngine("p1");
     expect(ask).toHaveBeenCalledTimes(1);
     expect(start).toHaveBeenCalledTimes(1);
 
-    ask.mockReturnValueOnce(true);
+    ask.mockResolvedValueOnce(true);
     start.mockResolvedValueOnce(r).mockResolvedValueOnce({ status: "started" });
     await useApp.getState().startEngine("p1");
     expect(start).toHaveBeenLastCalledWith("p1", true);
@@ -56,7 +59,6 @@ describe("startEngine and the memory check (D-58)", () => {
 
   it("does not offer to start when blocked", async () => {
     start.mockResolvedValueOnce({ status: "blocked", check: check({ level: "strict", verdict: "block" }) });
-    const ask = vi.spyOn(window, "confirm");
     await useApp.getState().startEngine("p1");
     expect(ask).not.toHaveBeenCalled();
     expect(start).toHaveBeenCalledTimes(1);

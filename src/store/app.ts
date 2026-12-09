@@ -1,5 +1,6 @@
 // App-wide state: settings, model adapters, engine, queue, voice library, notices.
 import { create } from "zustand";
+import { askConfirm } from "../lib/dialog";
 import { inTauri, ipc, joinPath, onAppEvent } from "../lib/ipc";
 import type {
   Take,
@@ -108,9 +109,9 @@ export const useApp = create<AppStore>()((set, get) => ({
   design: { jobs: {}, candidates: [] },
   installSpeech: async () => {
     if (
-      !confirm(
+      !(await askConfirm(
         "speech.cpp の最新公式リリース（Windows Vulkan 版・約30MB）を GitHub からダウンロードし、SHA-256 を確認して展開します。よろしいですか？",
-      )
+      ))
     )
       return;
     set({ installing: true });
@@ -276,7 +277,8 @@ export const useApp = create<AppStore>()((set, get) => ({
       if (s && s.activeProfileId !== profileId) await get().saveSettings({ ...s, activeProfileId: profileId });
       const r = await ipc.engineStart(profileId);
       if (r.status === "blocked") get().notify("error", memoryBlockedText(r.check));
-      else if (r.status === "confirm" && confirm(memoryConfirmText(r.check))) await ipc.engineStart(profileId, true);
+      else if (r.status === "confirm" && (await askConfirm(memoryConfirmText(r.check))))
+        await ipc.engineStart(profileId, true);
     } catch (e) {
       // A failure after the process started is reported by the engine's "failed" event.
       if (get().engine.state !== "failed") get().notify("error", String(e));

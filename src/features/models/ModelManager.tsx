@@ -1,6 +1,7 @@
 // Model profiles: speech.exe, GGUF (or catalog name), device, env; check, start, switch.
 import { useEffect, useState } from "react";
 import { open } from "@tauri-apps/plugin-dialog";
+import { askConfirm } from "../../lib/dialog";
 import { ipc } from "../../lib/ipc";
 import type { Json, ModelProfile } from "../../lib/types";
 import { useApp } from "../../store/app";
@@ -305,8 +306,9 @@ export function ModelManager() {
               <button
                 className="danger"
                 disabled={settings.profiles.length <= 1}
-                onClick={() => {
-                  if (!confirm(`プロファイル「${prof.name}」を削除しますか？（モデルファイルは消えません）`)) return;
+                onClick={async () => {
+                  if (!(await askConfirm(`プロファイル「${prof.name}」を削除しますか？（モデルファイルは消えません）`)))
+                    return;
                   const rest = settings.profiles.filter((p) => p.id !== prof.id);
                   void app().saveSettings({ ...settings, profiles: rest, activeProfileId: rest[0]?.id ?? null });
                   setSel(rest[0]?.id ?? "");

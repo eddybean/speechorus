@@ -85,8 +85,9 @@ Sections that have nothing to say may be left out. Mention the user only for dec
 | [D-60](D-60-bump-app-token.md) | The release PR is opened with a GitHub App token, not `GITHUB_TOKEN` | CI, release |
 | [D-61](D-61-file-format-versions.md) | Saved files carry a format version; unreadable or newer app files are set aside | project, settings, voices |
 | [D-62](D-62-irodori-v5-adapter.md) | Irodori-TTS v5 is its own adapter sharing Irodori's voices; tags sent as written; voice and style captions | models, tags, cast |
+| [D-63](D-63-await-confirm.md) | Confirmations go through `askConfirm` and are awaited; `window.confirm` is banned | UI |
 
-Next free ID: D-63.
+Next free ID: D-64.
 
 ## Retired
 

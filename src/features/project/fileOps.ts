@@ -1,13 +1,14 @@
 // New / open / save / import.
 import { open, save } from "@tauri-apps/plugin-dialog";
+import { askConfirm } from "../../lib/dialog";
 import { ipc } from "../../lib/ipc";
 import { parseScript } from "../../lib/text";
 import type { Project } from "../../lib/types";
 import { useApp } from "../../store/app";
 import { emptyProject, historyTakeFiles, newCast, newLine, useProject } from "../../store/project";
 
-function confirmDiscard(): boolean {
-  return !useProject.getState().dirty || confirm("保存していない変更があります。破棄しますか？");
+async function confirmDiscard(): Promise<boolean> {
+  return !useProject.getState().dirty || askConfirm("保存していない変更があります。破棄しますか？");
 }
 
 /** The untitled project being left behind has no other use for its work folder's takes (D-39). */
@@ -16,7 +17,7 @@ function releaseUntitled(takesDir: string, path: string | null) {
 }
 
 export async function newProject() {
-  if (!confirmDiscard()) return;
+  if (!(await confirmDiscard())) return;
   const prev = useProject.getState();
   const dir = await ipc.projectNew();
   useProject.getState().load(emptyProject(), null, dir);
@@ -24,7 +25,7 @@ export async function newProject() {
 }
 
 export async function openProject(path?: string) {
-  if (!confirmDiscard()) return;
+  if (!(await confirmDiscard())) return;
   const p = path ?? (await open({ multiple: false, filters: [{ name: "Speechorus", extensions: ["vsproj"] }] }));
   if (!p) return;
   try {
@@ -55,7 +56,7 @@ async function syncRecentProjects() {
 
 /** Opens a project from the 最近使ったファイル menu; one that cannot be opened (moved, deleted) leaves the list. */
 export async function openRecentProject(path: string) {
-  if (!confirmDiscard()) return;
+  if (!(await confirmDiscard())) return;
   try {
     await loadProject(path);
   } catch (e) {
