@@ -9,10 +9,14 @@ export interface Token {
 }
 
 const SPEAKER_RE = /<\|speaker:\d{1,2}\|>/y;
+/** Irodori v5's scoped tags, `<whisper>…</whisper>` and the rest; the Rust copy is `SCOPED_TAGS` in
+ *  `src-tauri/src/models/irodori5.rs`, and the palette's in `assets/tags/irodori5.json` (D-62). */
+export const SCOPED_TAGS = ["soft", "whisper", "slow", "fast", "forceful", "emphasis", "stress"] as const;
+const SCOPED_RE = new RegExp(`</?(?:${SCOPED_TAGS.join("|")})>`, "y");
 // Emoji with optional variation selector / ZWJ sequences (e.g. 😮‍💨, ⏸️).
 const EMOJI_RE = /(?:\p{Extended_Pictographic}(?:️)?(?:‍\p{Extended_Pictographic}(?:️)?)*)/uy;
 
-/** Splits a line into plain text, `[cues]`, `<|speaker:N|>` and emoji tokens. */
+/** Splits a line into plain text, `[cues]` and scoped tags (`<whisper>`), `<|speaker:N|>` and emoji tokens. */
 export function tokenize(s: string): Token[] {
   const out: Token[] = [];
   let i = 0;
@@ -39,6 +43,15 @@ export function tokenize(s: string): Token[] {
         flush(i);
         out.push({ kind: "speaker", text: m[0], from: i, to: i + m[0].length });
         i += m[0].length;
+        textStart = i;
+        continue;
+      }
+      SCOPED_RE.lastIndex = i;
+      const sc = SCOPED_RE.exec(s);
+      if (sc) {
+        flush(i);
+        out.push({ kind: "tag", text: sc[0], from: i, to: i + sc[0].length });
+        i += sc[0].length;
         textStart = i;
         continue;
       }
@@ -79,15 +92,35 @@ export function normalizeTag(tag: string, syntax: "brackets" | "emoji"): string 
   return `[${t.replace(/^\[|\]$/g, "")}]`;
 }
 
+/** Moves `at` out of any tag token it falls inside, to the token's start (`toEnd` false) or end. */
+function outsideTags(text: string, at: number, toEnd: boolean): number {
+  for (const tok of tokenize(text))
+    if (tok.kind !== "text" && tok.from < at && at < tok.to) return toEnd ? tok.to : tok.from;
+  return at;
+}
+
+/**
+ * Encloses the selection [from, to) in a scoped tag (`<whisper>…</whisper>`); with no selection, the whole line.
+ * Returns the new text and the cursor, after the closing tag.
+ */
+export function wrapScoped(text: string, from: number, to: number, name: string): { text: string; cursor: number } {
+  let a = Math.max(0, Math.min(from, to, text.length));
+  let b = Math.min(text.length, Math.max(from, to));
+  if (a === b) [a, b] = [0, text.length];
+  a = outsideTags(text, a, false);
+  b = outsideTags(text, b, true);
+  const open = `<${name}>`;
+  const close = `</${name}>`;
+  const out = text.slice(0, a) + open + text.slice(a, b) + close + text.slice(b);
+  return { text: out, cursor: b + open.length + close.length };
+}
+
 /** Replaces the selection [from, to) with the tag; returns the new text and cursor (after the tag). */
 export function insertTag(text: string, from: number, to: number, tag: string): { text: string; cursor: number } {
   const a = Math.max(0, Math.min(from, to, text.length));
   const b = Math.min(text.length, Math.max(from, to));
-  // Never insert inside an existing [..] or <|..|>: move to its end.
-  let at = a;
-  for (const tok of tokenize(text)) {
-    if (tok.kind !== "text" && tok.from < at && at < tok.to) at = tok.to;
-  }
+  // Never insert inside an existing [..], <whisper> or <|..|>: move to its end.
+  const at = outsideTags(text, a, true);
   const end = at === a ? b : at;
   const out = text.slice(0, at) + tag + text.slice(end);
   return { text: out, cursor: at + tag.length };

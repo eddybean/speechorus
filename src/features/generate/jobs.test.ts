@@ -6,6 +6,7 @@ import type { AdapterDescriptor, Voice } from "../../lib/types";
 const drama: AdapterDescriptor = {
   id: "drama3",
   displayName: "Drama-3",
+  voiceFamily: "drama3",
   capabilities: {} as never,
   options: [
     { name: "temperature", label: "", kind: "float", default: 1, min: 0, max: 2, step: 0.1, help: "" },
@@ -45,6 +46,21 @@ describe("jobsForLines", () => {
     expect(jobs[0].request.options).toEqual({ temperature: 0.8, top_k: 10 });
     expect(jobs[0].outDir).toBe("D:/t");
     expect(new Set(jobs.map((j) => j.fileStem)).size).toBe(3);
+  });
+
+  it("uses a voice of the adapter's voice family, so Irodori v5 reads v4's voices", () => {
+    const p = emptyProject();
+    const c = newCast("A", 0, { voiceId: "x" });
+    p.cast.push(c);
+    const iro: Voice = { ...voice, id: "x", family: "irodori" };
+    const v5: AdapterDescriptor = { ...drama, id: "irodori5", voiceFamily: "irodori" };
+    const [j] = jobsForLines(
+      { project: p, voices: [iro], adapter: v5, takesDir: "" },
+      [newLine({ castId: c.id, text: "a" })],
+      { takesPerLine: 1, seedMode: "random", baseSeed: 0 },
+    );
+    expect(j.request.voiceFamily).toBe("irodori");
+    expect(j.request.voice).not.toBeNull();
   });
 
   it("ignores a voice of another model family and uses the design prompt", () => {

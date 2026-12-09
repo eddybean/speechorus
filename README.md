@@ -8,18 +8,18 @@
 ![Built with Tauri 2](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)
 
 A lightweight Japanese TTS studio (Tauri 2 + React) that uses [speech.cpp](https://github.com/nyosegawa/speech.cpp) as its engine.
-The main model is **Drama-3-Japanese** (`StudioYebisu-ship-it/Drama-3-Japanese-speech-cpp-gguf`). **Irodori-TTS** is also supported, and you can switch between them.
+The main model is **Drama-3-Japanese** (`StudioYebisu-ship-it/Drama-3-Japanese-speech-cpp-gguf`). **Irodori-TTS** (v4.1 and v5, v5 with speech.cpp 0.15.0 or later) is also supported, and you can switch between them.
 
 ![Speechorus main window: cast, script lines with emoji acting tags, the tag palette and the takes of the selected line](docs/images/main-window.png)
 
 - Script editor: cast per line, drag to reorder, multi-select, auto-split on paste, Undo/Redo, txt/csv import (`キャラ,テキスト`)
-- Highlighting of acting tags `[驚いて]` and `<|speaker:N|>`, and a tag palette (from TAG_LIST.md; the NSFW tags are hidden by default)
+- Highlighting of acting tags `[驚いて]` and `<|speaker:N|>`, and a tag palette per model (Drama-3 from TAG_LIST.md, Irodori v4 emoji, Irodori v5 English tags with Japanese labels, suggestions and scoped tags such as `<whisper>`; the NSFW tags are hidden by default)
 - Takes: N per line, seeds (random / fixed / sequential), favorite (☆), select, re-generate with the same seed, warning when a take hits the length limit
 - Batch generation (selected lines, lines without a take, all lines), sequential queue with progress and cancel
 - Voice library: reference WAV → automatic transcription by ASR (qwen3-asr-0.6b) → `speech voice` creates a `.voice.gguf`
 - Scenes: per line (each cast uses its own voice), or a single request with `<|speaker:N|>` (the cast voices are merged automatically)
 - Export: one WAV per line (filename template with serial numbers) / combined WAV (with silence before and after) / SRT / txt
-- **Model catalog**: download Drama-3-Japanese (Q4_K/Q5_K + sidecar), Irodori-TTS-mf and Qwen3-ASR from inside the app (resumable, SHA-256 checked, license consent, VRAM-based recommendation, profile created automatically). Catalog: `assets/models/catalog.json`
+- **Model catalog**: download Drama-3-Japanese (Q4_K/Q5_K + sidecar), Irodori-TTS (v4.1-mf, v4.1, v4-Large, v5) and Qwen3-ASR from inside the app (resumable, SHA-256 checked, license consent, VRAM-based recommendation, profile created automatically). Catalog: `assets/models/catalog.json`
 - Model profiles: speech.exe (can be downloaded from the official release), GGUF (or a catalog name), device, environment variables; checks for the sidecar and the VRAM needed
 - System protection: before a model is loaded, checks that it fits in the free VRAM (or memory) and asks, or refuses at the strictest level (設定 → システム保護)
 
@@ -112,7 +112,7 @@ Dependencies are held to versions published at least 7 days ago, and install scr
 E2E tests against the real engine (only when the environment variables are set):
 
 ```sh
-VS_SPEECH_EXE=.engine/speech.exe VS_DRAMA_MODEL=path/to/Drama-35B-A3B-Japanese-v3-Q4_K.gguf VS_IRODORI_MODEL=irodori-tts-mf \
+VS_SPEECH_EXE=.engine/speech.exe VS_DRAMA_MODEL=path/to/Drama-35B-A3B-Japanese-v3-Q4_K.gguf VS_IRODORI_MODEL=irodori-tts-mf VS_IRODORI5_MODEL=irodori-tts-v5 \
   cargo test --manifest-path src-tauri/Cargo.toml --test real_engine -- --nocapture
 ```
 
@@ -131,4 +131,5 @@ Third-party parts keep their own licenses:
 
 - Libraries (npm and Rust crates): MIT, Apache-2.0, BSD, ISC, Zlib, Unicode-3.0 and similar permissive licenses, plus a few MPL-2.0 crates that Tauri uses (`cssparser`, `selectors` and others) and `webpki-roots` (CDLA-Permissive-2.0).
 - speech.cpp (the engine, not bundled): MIT.
-- Model weights (not bundled; downloaded by the user): Drama-3 uses the Fish Audio Community License, Irodori-TTS v4.1 uses MIT, and v4-Large uses the Gemma Terms of Use.
+- Model weights (not bundled; downloaded by the user): Drama-3 uses the Fish Audio Community License, Irodori-TTS v4.1 and v5 use MIT, and v4-Large uses the Gemma Terms of Use.
+- The Irodori-TTS v5 tag lists (`assets/tags/irodori5.json`, `assets/tags/irodori5-suggest.json`) are taken from the documentation of [Aratako/Irodori-TTS](https://github.com/Aratako/Irodori-TTS) (`docs/tags.csv`, `docs/inference.md`): MIT License, Copyright (c) 2026 Aratako.

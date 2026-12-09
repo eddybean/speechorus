@@ -10,6 +10,7 @@ import {
   splitForPaste,
   tokenize,
   workerVoiceName,
+  wrapScoped,
 } from "./text";
 
 describe("tokenize", () => {
@@ -44,6 +45,25 @@ describe("insertTag", () => {
     expect(normalizeTag("囁き", "brackets")).toBe("[囁き]");
     expect(normalizeTag("[囁き]", "brackets")).toBe("[囁き]");
     expect(normalizeTag("🤭", "emoji")).toBe("🤭");
+  });
+});
+
+describe("Irodori v5 scoped tags", () => {
+  it("tokenizes the seven scoped tags as tags, others as text", () => {
+    const t = tokenize("<whisper>内緒</whisper><b>x</b>");
+    expect(t.map((x) => [x.kind, x.text])).toEqual([
+      ["tag", "<whisper>"],
+      ["text", "内緒"],
+      ["tag", "</whisper>"],
+      ["text", "<b>x</b>"],
+    ]);
+    expect(plainText("[soft sigh]<slow>また明日</slow>ね")).toBe("また明日ね");
+  });
+  it("wraps the selection, or the whole line without one", () => {
+    expect(wrapScoped("あいうえ", 1, 3, "emphasis")).toEqual({ text: "あ<emphasis>いう</emphasis>え", cursor: 24 });
+    expect(wrapScoped("[calm]ね", 2, 2, "soft").text).toBe("<soft>[calm]ね</soft>");
+    // A selection edge inside a tag moves out of it.
+    expect(wrapScoped("[calm]ねえ", 3, 7, "whisper").text).toBe("<whisper>[calm]ね</whisper>え");
   });
 });
 

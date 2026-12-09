@@ -46,10 +46,12 @@ function CastCard({ cast, open, toggle }: { cast: Cast; open: boolean; toggle: (
       },
       key,
     );
-  const family = adapter?.id;
+  const family = adapter?.voiceFamily;
   const usable = voices.filter((v) => v.family === family);
   const voice = voices.find((v) => v.id === cast.voiceId);
   const mismatch = voice && voice.family !== family;
+  // Irodori v5: a voice caption (the cast's description) and a style caption (its `instructions` option) (D-62).
+  const captions = adapter?.capabilities.designPrompt === "voice_caption";
   return (
     <div className="cast-card" style={{ borderLeftColor: cast.color }}>
       <div className="cast-head">
@@ -93,21 +95,52 @@ function CastCard({ cast, open, toggle }: { cast: Cast; open: boolean; toggle: (
       {open && (
         <>
           <label className="block">
-            {adapter?.capabilities.designPrompt === "instructions"
-              ? "声と話し方の説明 (instructions)"
-              : "ボイスデザイン（先頭に [..] として挿入）"}
+            {captions
+              ? "声の説明（ボイスなしのとき・Voice caption）"
+              : adapter?.capabilities.designPrompt === "instructions"
+                ? "声と話し方の説明 (instructions)"
+                : "ボイスデザイン（先頭に [..] として挿入）"}
             <textarea
               rows={3}
-              placeholder="例: 落ち着いた25歳の女性。親密な相手に耳元で優しく囁く。"
+              placeholder={
+                captions
+                  ? "例: 落ち着いた低めの大人の女性の声。温かみのある響きで、なめらかな質感。"
+                  : "例: 落ち着いた25歳の女性。親密な相手に耳元で優しく囁く。"
+              }
               value={cast.designPrompt}
               onChange={(e) => edit("ボイスデザイン", (c) => (c.designPrompt = e.target.value), `design:${cast.id}`)}
             />
           </label>
+          {captions && voice?.file && !mismatch && cast.designPrompt.trim() && (
+            <div className="warn-text">
+              ボイスファイルを使うので声の説明は送りません。声の説明はボイスなしのときだけ使います。
+            </div>
+          )}
+          {captions && (
+            <label className="block">
+              話し方の説明（Style caption・行ごとに上書き可）
+              <textarea
+                rows={2}
+                placeholder="例: 明るく元気な話し方。テンポはやや速めで、はきはきと発音する。"
+                value={typeof cast.defaultOptions.instructions === "string" ? cast.defaultOptions.instructions : ""}
+                onChange={(e) =>
+                  edit(
+                    "話し方の説明",
+                    (c) => {
+                      if (e.target.value) c.defaultOptions.instructions = e.target.value;
+                      else delete c.defaultOptions.instructions;
+                    },
+                    `style:${cast.id}`,
+                  )
+                }
+              />
+            </label>
+          )}
           {adapter && (
             <details>
               <summary>既定のオプション</summary>
               <OptionForm
-                specs={adapter.options}
+                specs={captions ? adapter.options.filter((o) => o.name !== "instructions") : adapter.options}
                 values={cast.defaultOptions}
                 onChange={(name, v) =>
                   edit("キャストのオプション", (c) => {

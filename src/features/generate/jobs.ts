@@ -28,7 +28,7 @@ export function mergedOptions(adapter: AdapterDescriptor, cast: Cast | undefined
 export function castVoice(ctx: Pick<BuildContext, "voices" | "adapter">, cast: Cast | undefined): Voice | undefined {
   if (!cast?.voiceId) return undefined;
   const v = ctx.voices.find((x) => x.id === cast.voiceId);
-  return v && v.family === ctx.adapter.id ? v : undefined;
+  return v && v.family === ctx.adapter.voiceFamily ? v : undefined;
 }
 
 /** True for a voice that is a description alone (no voice file). */
@@ -38,7 +38,8 @@ export function isPromptVoice(v: Voice | undefined): boolean {
 
 /**
  * What a cast sends: a voice file, or `voice none` with a description — the cast's own design prompt,
- * else the prompt voice's (Drama-3 writes it as a leading cue, Irodori sends it as `instructions`).
+ * else the prompt voice's (Drama-3 writes it as a leading cue, Irodori v4 sends it as `instructions`, v5 as
+ * `voice_caption`).
  */
 export function castVoicing(
   ctx: Pick<BuildContext, "voices" | "adapter">,

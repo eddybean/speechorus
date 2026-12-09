@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import { Annotation, EditorState, RangeSetBuilder } from "@codemirror/state";
 import { Decoration, EditorView, ViewPlugin, placeholder, type DecorationSet, type ViewUpdate } from "@codemirror/view";
-import { tokenize } from "../../lib/text";
+import { tokenize, wrapScoped } from "../../lib/text";
 
 const external = Annotation.define<boolean>();
 
@@ -50,6 +50,22 @@ export function insertAtCursor(text: string): boolean {
   v.dispatch({
     changes: { from: at, to: at === from ? to : at, insert: text },
     selection: { anchor: at + text.length },
+    scrollIntoView: true,
+  });
+  v.focus();
+  return true;
+}
+
+/** Encloses the focused editor's selection (or its whole line) in a scoped tag; false when no editor has focus. */
+export function wrapAtCursor(name: string): boolean {
+  const v = activeEditor();
+  if (!v) return false;
+  const { from, to } = v.state.selection.main;
+  const doc = v.state.doc.toString();
+  const r = wrapScoped(doc, from, to, name);
+  v.dispatch({
+    changes: { from: 0, to: doc.length, insert: r.text },
+    selection: { anchor: r.cursor },
     scrollIntoView: true,
   });
   v.focus();

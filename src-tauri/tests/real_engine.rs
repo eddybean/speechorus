@@ -2,6 +2,7 @@
 //!   VS_SPEECH_EXE   path of speech.exe
 //!   VS_DRAMA_MODEL  Drama-3 GGUF path (optional)
 //!   VS_IRODORI_MODEL Irodori GGUF path or catalog name (optional)
+//!   VS_IRODORI5_MODEL Irodori-TTS v5 GGUF path or catalog name (optional)
 //! `cargo test --test real_engine -- --nocapture --test-threads=1`
 
 use std::sync::{Arc, Mutex};
@@ -121,6 +122,31 @@ async fn drama_then_irodori_switch() {
         assert_eq!(t.options_snapshot["instructions"], "明るく元気な若い女性の声で");
         assert_eq!(t.text, "🤭ふふ、そうなんだ。");
         assert!(t.options_snapshot.get("top_k").is_none());
+    }
+    if let Some(model) = env("VS_IRODORI5_MODEL") {
+        let p = ModelProfile::new("i5", "irodori v5", "irodori5", &model, &exe);
+        let t = std::time::Instant::now();
+        h.sup.start(&p, model.clone()).await.expect("irodori v5 start");
+        eprintln!("switched to irodori v5 in {:.1}s", t.elapsed().as_secs_f64());
+        let text = "[calm, measured narration]こんにちは。<whisper>ここだけの話ですが、</whisper>[soft breathy giggle]実はもう知ってたんだ。";
+        let mut a = job("v1", text, out.path(), 4, r#"{"instructions":"穏やかに、ゆっくりと","cfg_scale_tag":6}"#);
+        a.request.design_prompt = Some("落ち着いた低い声の中年男性".into());
+        // A paragraph past v4's 30 s, spoken in one request.
+        let long = "[calm, measured narration]その町には、夜になると灯りのともる小さな古本屋があった。店主の老人は、客が来ても顔を上げず、いつも同じ椅子で本を読んでいる。[pause]ある雨の晩、ひとりの少年が店の戸を開けた。[hesitant, shy]あの……[soft inhalation]探している本があるんです。[calm narration]老人はゆっくりと眼鏡を外し、初めて客の顔を見た。[warm, reassuring]<slow>どんな本かな。</slow>題名がわからなくても構わないよ。[calm narration]少年は濡れた鞄から、一枚の古い写真を取り出した。";
+        let mut b = job("v2", long, out.path(), 5, "{}");
+        b.request.design_prompt = Some("落ち着いた低い声の中年男性".into());
+        h.queue.enqueue(vec![a, b]);
+        expected += 2;
+        let takes = wait_done(&h, expected).await;
+        for t in &takes[takes.len() - 2..] {
+            eprintln!("{} {:.2}s {:?}", t.file, t.duration, t.options_snapshot);
+            assert_eq!(t.sample_rate, 48000);
+            assert_eq!(t.options_snapshot["voice_caption"], "落ち着いた低い声の中年男性");
+        }
+        let (a, b) = (&takes[takes.len() - 2], &takes[takes.len() - 1]);
+        assert_eq!(a.text, text);
+        assert_eq!(a.options_snapshot["instructions"], "穏やかに、ゆっくりと");
+        assert!(b.duration > 30.0, "a paragraph past 30 s is one take: {:.1}s", b.duration);
     }
     h.sup.stop().await;
     assert_eq!(h.sup.state(), EngineState::Stopped);

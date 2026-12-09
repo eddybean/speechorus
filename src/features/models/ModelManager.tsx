@@ -27,10 +27,16 @@ export function fetchedState(catalog: Catalog, model: string): "fetched" | "miss
   return f ? (f.fetched ? "fetched" : "missing") : null;
 }
 
-/** The fetched Irodori models, as the value to put in a profile and a label. */
-export function fetchedIrodori(catalog: Catalog) {
+/** speech.cpp's names of the Irodori models an adapter runs: `irodori-tts-v5…` for v5, the others for v4. */
+export function isIrodoriModel(name: string, adapter: string): boolean {
+  if (!name.startsWith("irodori")) return false;
+  return name.startsWith("irodori-tts-v5") === (adapter === "irodori5");
+}
+
+/** The fetched Irodori models of an adapter, as the value to put in a profile and a label. */
+export function fetchedIrodori(catalog: Catalog, adapter = "irodori") {
   return catalog
-    .filter((m) => m.name.startsWith("irodori"))
+    .filter((m) => isIrodoriModel(m.name, adapter))
     .flatMap((m) =>
       m.files
         .filter((f) => f.fetched)
@@ -100,7 +106,7 @@ export function ModelManager() {
       adapterId,
       uid().slice(0, 8),
       `${a.displayName} 新規`,
-      adapterId === "irodori" ? "irodori-tts-mf" : "",
+      adapterId === "irodori" ? "irodori-tts-mf" : adapterId === "irodori5" ? "irodori-tts-v5" : "",
       settings.speechExe,
     );
     await app().saveSettings({ ...settings, profiles: [...settings.profiles, p] });
@@ -190,9 +196,9 @@ export function ModelManager() {
                 </button>
               </span>
             </label>
-            {prof.adapter === "irodori" && (
+            {prof.adapter.startsWith("irodori") && (
               <div className="catalog">
-                {fetchedIrodori(catalog).map((m) => (
+                {fetchedIrodori(catalog, prof.adapter).map((m) => (
                   <button
                     key={m.value}
                     className={prof.model === m.value ? "on small" : "small"}

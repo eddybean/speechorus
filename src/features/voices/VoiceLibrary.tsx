@@ -289,7 +289,9 @@ function CastVoiceComposer() {
   const [slots, setSlots] = useState<(string | null)[]>([null, null]);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
-  const singles = voices.filter((v) => v.family === adapter?.id && v.speakers === 1 && v.combinedFrom.length === 0);
+  const singles = voices.filter(
+    (v) => v.family === adapter?.voiceFamily && v.speakers === 1 && v.combinedFrom.length === 0,
+  );
   const app = useApp.getState;
   const create = async () => {
     if (!profile) return;

@@ -6,16 +6,18 @@ work in [GitHub Issues](https://github.com/eddybean/speechorus/issues). The engi
 
 ## Goal and scope
 
-A Windows desktop studio for Japanese TTS, built around Drama-3-Japanese, with Irodori-TTS as the second model and
-room for more. It is a GUI over [speech.cpp](https://github.com/nyosegawa/speech.cpp) (`speech.exe`, v0.11.2+, Vulkan
-build); the app has no engine or CLI of its own and ships no model files.
+A Windows desktop studio for Japanese TTS, built around Drama-3-Japanese, with Irodori-TTS (v4 and v5) as the second
+model and room for more. It is a GUI over [speech.cpp](https://github.com/nyosegawa/speech.cpp) (`speech.exe`, v0.11.2+,
+0.15.0+ for Irodori-TTS v5, Vulkan build); the app has no engine or CLI of its own and ships no model files.
 
 What it does:
 
 - **Script editor**: lines with a cast, text, per-line option overrides, silences and a memo; multi-select, drag,
   copy/paste of lines, auto-split on paste, txt/csv import (`キャラ,テキスト`), Undo/Redo.
-- **Acting tags**: a searchable palette per model (Drama-3 brackets, Irodori emoji; NSFW hidden by default),
-  highlighting in a CodeMirror line editor, recent tags, a voice-design prompt per cast.
+- **Acting tags**: a searchable palette per model (Drama-3 brackets, Irodori v4 emoji, Irodori v5 English brackets with
+  Japanese labels, suggestions while typing and scoped tags that enclose the selection or the line; NSFW hidden by
+  default), highlighting in a CodeMirror line editor, recent tags, a voice-design prompt per cast (v5: a voice caption
+  and a style caption, D-62).
 - **Voices**: an app-wide library of `.voice.gguf` files made with `speech voice` from trimmed references with ASR
   transcripts, prompt-only voices, voice design from candidates, multi-speaker cast voices.
 - **Generation**: a sequential queue (one line, selection, all, or only lines without takes), N takes per line, seeds
@@ -68,8 +70,10 @@ Out of scope: accent and pitch editing (not possible with LLM-type models), and 
 
 Each adapter declares `Capabilities` (tag syntax, sample rate, multi-speaker, transcript needed, …) and an
 `OptionSpec` schema, and turns a `LineRequest` into a worker request. The worker rejects unknown members, so an
-adapter sends only what its model takes. The UI builds option forms from the schema (`OptionForm.tsx`). Irodori strips
-bracket cues and speaker tokens (D-04). Tag palettes: `assets/tags/*.json`; catalog: `assets/models/catalog.json`
+adapter sends only what its model takes. The UI builds option forms from the schema (`OptionForm.tsx`). Adapters:
+`drama3`, `irodori` (v4; strips bracket cues and speaker tokens, D-04) and `irodori5` (v5; sends tags as written,
+`voice_caption` and `instructions`, D-62). An adapter's `voice_family` names the voices it reads: `irodori` and
+`irodori5` share `irodori`. Tag palettes: `assets/tags/*.json`; catalog: `assets/models/catalog.json`
 (D-22).
 
 ## Data

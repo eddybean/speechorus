@@ -121,14 +121,21 @@ impl Catalog {
     }
 
     /// Fills each `speechPull` model's variants from `speech models --json`: every quantization speech.cpp
-    /// offers, with its real size and whether it is already fetched (D-59). A model speech.cpp does not list
-    /// keeps the variants of catalog.json.
+    /// offers, with its real size and whether it is already fetched (D-59). A model speech.cpp does not list, such
+    /// as one newer than the speech.exe in use, keeps the variants of catalog.json, marked unsupported.
     pub fn merge_speech(&mut self, speech: &serde_json::Value) {
         use serde_json::Value;
         let Some(list) = speech.get("models").and_then(Value::as_array) else { return };
         for m in &mut self.models {
             let Source::SpeechPull { name } = &m.source else { continue };
-            let Some(sm) = list.iter().find(|x| x.get("name").and_then(Value::as_str) == Some(name)) else { continue };
+            let Some(sm) = list.iter().find(|x| x.get("name").and_then(Value::as_str) == Some(name)) else {
+                for v in &mut m.variants {
+                    v.supported = false;
+                    v.unsupported_reason =
+                        format!("使っている speech.cpp は {name} を知りません。speech.cpp を更新してください");
+                }
+                continue;
+            };
             let files = sm.get("files").and_then(Value::as_array).cloned().unwrap_or_default();
             let variants: Vec<Variant> = files
                 .iter()
@@ -574,6 +581,7 @@ mod tests {
         let (_, iq3) = c.find("drama3-ja", "iq3_xxs").unwrap();
         assert!(!iq3.supported && !iq3.unsupported_reason.is_empty());
         assert!(matches!(c.find("irodori-tts-mf", "f16").unwrap().0.source, Source::SpeechPull { .. }));
+        assert_eq!(c.find("irodori-tts-v5", "q8_0").unwrap().0.adapter, "irodori5");
         assert_eq!(c.find("qwen3-asr-0.6b", "q8_0").unwrap().0.task, "recognition");
     }
 
@@ -596,9 +604,10 @@ mod tests {
         assert_eq!(q8.vram_bytes, crate::memguard::estimate(3_875_154_272));
         assert!(!c.find("irodori-tts-large", "q4_k").unwrap().1.fetched);
         assert_eq!(c.find("irodori-tts-large", "q4_k").unwrap().1.label, "Q4_K");
-        // Hugging Face models and models speech.cpp does not list are left as they are.
+        // Hugging Face models are left as they are; a model speech.cpp does not list cannot be fetched with it.
         assert_eq!(c.find("drama3-ja", "q4_k").unwrap().1, &before);
-        assert!(c.find("irodori-tts-mf", "f16").is_some());
+        let v5 = c.find("irodori-tts-v5", "q8_0").unwrap().1;
+        assert!(!v5.supported && v5.unsupported_reason.contains("speech.cpp を更新"));
     }
 
     #[test]

@@ -134,7 +134,9 @@ export interface OptionSpec {
 export interface Capabilities {
   tagSyntax: "brackets" | "emoji";
   tagPalette: string;
-  designPrompt: "leading_cue" | "instructions";
+  /** What a cast's voice description becomes: a leading `[..]` cue (Drama-3), `instructions` (Irodori v4), or
+   *  `voice_caption` with `voice none` (Irodori v5). */
+  designPrompt: "leading_cue" | "instructions" | "voice_caption";
   instructions: boolean;
   speed: boolean;
   multiSpeaker: boolean;
@@ -149,6 +151,8 @@ export interface Capabilities {
 export interface AdapterDescriptor {
   id: string;
   displayName: string;
+  /** The family of the voices this model reads: Irodori v4 and v5 share `irodori`. */
+  voiceFamily: string;
   capabilities: Capabilities;
   options: OptionSpec[];
 }
@@ -233,11 +237,15 @@ export interface TagCategory {
   id: string;
   label: string;
   nsfw?: boolean;
+  /** Scoped tags (`<whisper>…</whisper>`): a tag encloses the selection or the line instead of being inserted. */
+  scoped?: boolean;
   tags: (string | { tag: string; label: string; help: string })[];
 }
 
 export interface TagPaletteData {
   id: string;
+  /** Tags written in English (Irodori v5): the recent tags shown are the ASCII ones. */
+  ascii?: boolean;
   syntax: "brackets" | "emoji";
   categories: TagCategory[];
 }
