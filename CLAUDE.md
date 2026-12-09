@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Speechorus (repo folder `voice-studio`; renamed in D-36) is a Windows desktop Japanese TTS studio: Tauri 2 + React 19 + TypeScript on the front, Rust core behind it, and the external [speech.cpp](https://github.com/nyosegawa/speech.cpp) `speech.exe` (v0.11.2+, Vulkan build) as the engine. Main model: Drama-3-Japanese (Q4_K/Q5_K, Vulkan only, needs `GGML_VK_DISABLE_F16/COOPMAT/COOPMAT2=1`, and its `.gguf.json` sidecar next to the GGUF). Second model: Irodori-TTS. The app ships no GGUF files. The UI text is Japanese.
+Speechorus (repo folder `voice-studio`; renamed in D-36) is a Windows desktop Japanese TTS studio: Tauri 2 + React 19 + TypeScript on the front, Rust core behind it, and the external [speech.cpp](https://github.com/nyosegawa/speech.cpp) `speech.exe` (v0.11.2+, Vulkan build) as the engine. Main model: Drama-3-Japanese (Q4_K/Q5_K, Vulkan only, needs `GGML_VK_DISABLE_F16/COOPMAT/COOPMAT2=1`, and its `.gguf.json` sidecar next to the GGUF). Second model: Irodori-TTS, v4 (`irodori` adapter, emoji tags) and v5 (`irodori5` adapter, English `[..]` tags and scoped `<whisper>`-style tags, voice and style captions; needs speech.cpp 0.15.0+, D-62). The app ships no GGUF files. The UI text is Japanese.
 
 ## Commands
 
@@ -40,7 +40,7 @@ CI (D-50, since the repo went public): `.github/workflows/ci.yml` runs on every 
 E2E against the real engine (`src-tauri/tests/real_engine.rs`; each section is skipped when its env var is not set):
 
 ```sh
-VS_SPEECH_EXE=.engine/speech.exe VS_DRAMA_MODEL=path/to/Drama-35B-A3B-Japanese-v3-Q4_K.gguf VS_IRODORI_MODEL=irodori-tts-mf \
+VS_SPEECH_EXE=.engine/speech.exe VS_DRAMA_MODEL=path/to/Drama-35B-A3B-Japanese-v3-Q4_K.gguf VS_IRODORI_MODEL=irodori-tts-mf VS_IRODORI5_MODEL=irodori-tts-v5 \
   cargo test --manifest-path src-tauri/Cargo.toml --test real_engine -- --nocapture --test-threads=1
 ```
 
@@ -50,7 +50,7 @@ VS_SPEECH_EXE=.engine/speech.exe VS_DRAMA_MODEL=path/to/Drama-35B-A3B-Japanese-v
 
 **Engine process.** `engine::EngineSupervisor` keeps one resident `speech worker <model>` child process and talks JSON Lines over stdin/stdout (protocol 4; stdout carries only the protocol, logs go to stderr). It handles `synthesize` (streams base64 PCM `chunk`s), `add_voice`, `count_tokens`, `info` and `cancel`. Switching models stops one worker and starts the next. `speech voice`, `speech asr`, `speech models` and `speech pull` run as short-lived processes. Model catalog names (`irodori-tts-mf`, or `NAME:TYPE`) are resolved to file paths from `speech models --json` before use; a model that is not fetched is an error, never a silent download: `speech pull` runs only from the catalog dialog's download, with progress (D-59). The protocol details and measurements are in `docs/engine-protocol.md`: read it before touching `engine/` or the adapters.
 
-**Model adapters** (`src-tauri/src/models/`). Each model declares `Capabilities` (tag syntax brackets/emoji, sample rate, multi-speaker support, and so on) and an `OptionSpec` schema, and turns a `LineRequest` into a worker request. The worker rejects any member it does not know (`invalid_argument`), so an adapter must send only options its model takes. The UI builds its option forms from the schema (`features/models/OptionForm.tsx`). Irodori strips `[..]` cues and `<|speaker:N|>` before sending (D-04). The tag palettes are `assets/tags/*.json`; the download catalog is `assets/models/catalog.json`.
+**Model adapters** (`src-tauri/src/models/`). Each model declares `Capabilities` (tag syntax brackets/emoji, sample rate, multi-speaker support, and so on) and an `OptionSpec` schema, and turns a `LineRequest` into a worker request. The worker rejects any member it does not know (`invalid_argument`), so an adapter must send only options its model takes. The UI builds its option forms from the schema (`features/models/OptionForm.tsx`). Irodori v4 strips `[..]` cues and `<|speaker:N|>` before sending (D-04); v5 sends tags as written and warns about ones it will not read (D-62). `voice_family` lets v4 and v5 share voices. The tag palettes are `assets/tags/*.json`; the download catalog is `assets/models/catalog.json`.
 
 **Jobs.** `jobs::GenerationQueue` runs one job at a time on the worker and writes each take to a WAV in the project's takes folder. `jobs::mock` is a fake worker used by the Rust unit tests.
 

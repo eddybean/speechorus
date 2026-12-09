@@ -72,7 +72,8 @@ export function VoiceDesigner() {
   const [count, setCount] = useState(4);
   const [busy, setBusy] = useState(false);
   const app = useApp.getState;
-  const isIrodori = adapter?.capabilities.designPrompt === "instructions";
+  const designAs = adapter?.capabilities.designPrompt;
+  const isIrodori = designAs === "instructions" || designAs === "voice_caption";
   const pending = Object.keys(design.jobs).length;
   const ready = engine.state === "ready" && adapter && engine.profileId === profile?.id;
 
@@ -101,7 +102,7 @@ export function VoiceDesigner() {
   const savePromptOnly = async () => {
     if (!adapter) return;
     try {
-      const v = await ipc.voiceCreatePrompt(adapter.id, name.trim() || prompt.slice(0, 16), prompt);
+      const v = await ipc.voiceCreatePrompt(adapter.voiceFamily, name.trim() || prompt.slice(0, 16), prompt);
       await app().refreshVoices();
       app().notify(
         "info",
@@ -168,9 +169,11 @@ export function VoiceDesigner() {
     <section>
       <h3>声の説明（プロンプト）からボイスを作る</h3>
       <p className="muted">
-        {isIrodori
-          ? "Irodori では説明を instructions として送ります。"
-          : "Drama-3 では voice=none で、説明を本文の先頭に [..] として付けます。"}
+        {designAs === "voice_caption"
+          ? "Irodori v5 では説明を声の説明 (voice_caption) として送ります。年齢・性別・高さ・響き・質感を書き、感情や話し方は書きません。"
+          : isIrodori
+            ? "Irodori では説明を instructions として送ります。"
+            : "Drama-3 では voice=none で、説明を本文の先頭に [..] として付けます。"}
         説明だけのボイスはシードごとに声が揺れます。候補を生成して1本選び「この声で固定」すると、その音声を参照にしたボイスファイルを作り、以降の声が一定になります。
       </p>
       <div className="grid2">
@@ -196,9 +199,11 @@ export function VoiceDesigner() {
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
           placeholder={
-            isIrodori
-              ? "落ち着いた女性の声で、近い距離感でやわらかく読み上げてください。"
-              : "落ち着いた25歳の女性。親密な相手に耳元で優しく囁く。"
+            designAs === "voice_caption"
+              ? "明るく澄んだ響きを持つ、高めの若い女性の声。なめらかでクリアな質感。"
+              : isIrodori
+                ? "落ち着いた女性の声で、近い距離感でやわらかく読み上げてください。"
+                : "落ち着いた25歳の女性。親密な相手に耳元で優しく囁く。"
           }
         />
       </label>

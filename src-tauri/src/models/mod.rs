@@ -2,6 +2,7 @@
 
 mod drama3;
 mod irodori;
+mod irodori5;
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -11,6 +12,7 @@ use serde_json::{Map, Value};
 
 pub use drama3::Drama3Adapter;
 pub use irodori::IrodoriAdapter;
+pub use irodori5::Irodori5Adapter;
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -19,7 +21,8 @@ pub struct Capabilities {
     pub tag_syntax: &'static str,
     /// The tag palette file under assets/tags.
     pub tag_palette: &'static str,
-    /// A free-text voice/style description: Drama-3 writes it as a leading cue, Irodori sends `instructions`.
+    /// What a cast's free-text voice description becomes: Drama-3 writes it as a leading cue (`leading_cue`), Irodori v4
+    /// sends `instructions` (`instructions`), Irodori v5 sends `voice_caption` with `voice none` (`voice_caption`).
     pub design_prompt: &'static str,
     pub instructions: bool,
     pub speed: bool,
@@ -61,6 +64,12 @@ impl OptionSpec {
         help: &'static str,
     ) -> Self {
         OptionSpec { name, label, kind, default, min: Some(min), max: Some(max), step: Some(step), help }
+    }
+    pub(crate) fn flag(name: &'static str, label: &'static str, default: bool, help: &'static str) -> Self {
+        OptionSpec { name, label, kind: "bool", default: Value::from(default), min: None, max: None, step: None, help }
+    }
+    pub(crate) fn text(name: &'static str, label: &'static str, help: &'static str) -> Self {
+        OptionSpec { name, label, kind: "string", default: Value::from(""), min: None, max: None, step: None, help }
     }
 }
 
@@ -122,6 +131,10 @@ pub enum AdapterError {
 pub trait ModelAdapter: Send + Sync {
     fn id(&self) -> &'static str;
     fn display_name(&self) -> &'static str;
+    /// The family of the voice files this model reads, recorded on each voice: models that share a codec share it.
+    fn voice_family(&self) -> &'static str {
+        self.id()
+    }
     fn capabilities(&self) -> Capabilities;
     fn option_schema(&self) -> Vec<OptionSpec>;
     /// Env vars a new profile for this model starts with.
@@ -137,12 +150,13 @@ pub fn adapter_for(id: &str) -> Option<Arc<dyn ModelAdapter>> {
     match id {
         "drama3" => Some(Arc::new(Drama3Adapter)),
         "irodori" => Some(Arc::new(IrodoriAdapter)),
+        "irodori5" => Some(Arc::new(Irodori5Adapter)),
         _ => None,
     }
 }
 
 pub fn all_adapters() -> Vec<Arc<dyn ModelAdapter>> {
-    vec![Arc::new(Drama3Adapter), Arc::new(IrodoriAdapter)]
+    vec![Arc::new(Drama3Adapter), Arc::new(IrodoriAdapter), Arc::new(Irodori5Adapter)]
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -150,6 +164,7 @@ pub fn all_adapters() -> Vec<Arc<dyn ModelAdapter>> {
 pub struct AdapterDescriptor {
     pub id: &'static str,
     pub display_name: &'static str,
+    pub voice_family: &'static str,
     pub capabilities: Capabilities,
     pub options: Vec<OptionSpec>,
 }
@@ -158,6 +173,7 @@ pub fn describe(a: &dyn ModelAdapter) -> AdapterDescriptor {
     AdapterDescriptor {
         id: a.id(),
         display_name: a.display_name(),
+        voice_family: a.voice_family(),
         capabilities: a.capabilities(),
         options: a.option_schema(),
     }
@@ -210,8 +226,8 @@ fn clamp(f: f64, s: &OptionSpec) -> f64 {
 
 pub(crate) fn check_family(adapter: &dyn ModelAdapter, req: &LineRequest) -> Result<(), AdapterError> {
     if let (Some(_), Some(fam)) = (&req.voice, &req.voice_family) {
-        if fam != adapter.id() {
-            return Err(AdapterError::VoiceFamily { voice: fam.clone(), model: adapter.id().into() });
+        if fam != adapter.voice_family() {
+            return Err(AdapterError::VoiceFamily { voice: fam.clone(), model: adapter.voice_family().into() });
         }
     }
     Ok(())

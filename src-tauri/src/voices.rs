@@ -27,7 +27,7 @@ pub struct Voice {
     pub created_at: u64,
     pub note: String,
     /// A voice described in words only (no file): Drama-3 writes it as a leading cue with `voice none`,
-    /// Irodori sends it as `instructions`.
+    /// Irodori v4 sends it as `instructions`, v5 as `voice_caption`.
     pub prompt: String,
     /// Members a later version added; kept as they are.
     #[serde(flatten)]
@@ -117,7 +117,7 @@ impl VoiceLibrary {
         let voice = Voice {
             id,
             name: name.into(),
-            family: adapter.id().into(),
+            family: adapter.voice_family().into(),
             file: file.to_string_lossy().into_owned(),
             speakers: 1,
             sources: kept.clone(),

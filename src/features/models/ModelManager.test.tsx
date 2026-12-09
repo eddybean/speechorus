@@ -42,6 +42,7 @@ const settings: AppSettings = {
 const adapter: AdapterDescriptor = {
   id: "irodori",
   displayName: "Irodori-TTS",
+  voiceFamily: "irodori",
   capabilities: {
     tagSyntax: "emoji",
     tagPalette: "irodori",
@@ -116,6 +117,7 @@ describe("ModelManager", () => {
 const file = (type: string, size: number, fetched: boolean) => ({ type, size, fetched, path: `C:/m/${type}.gguf` });
 const speechCatalog = [
   { name: "irodori-tts-mf", task: "synthesis", type: "f16", languages: ["ja"], files: [file("f16", 1.92e9, true)] },
+  { name: "irodori-tts-v5", task: "synthesis", type: "q8_0", languages: ["ja"], files: [file("q8_0", 1.66e9, true)] },
   {
     name: "irodori-tts-large",
     task: "synthesis",
@@ -138,5 +140,6 @@ describe("fetchedState / fetchedIrodori", () => {
 
   it("lists fetched Irodori files, naming a non-default quantization", () => {
     expect(fetchedIrodori(speechCatalog).map((m) => m.value)).toEqual(["irodori-tts-mf", "irodori-tts-large:q4_k"]);
+    expect(fetchedIrodori(speechCatalog, "irodori5").map((m) => m.value)).toEqual(["irodori-tts-v5"]);
   });
 });

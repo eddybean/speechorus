@@ -823,6 +823,10 @@ label.block {
 .tag.emoji {
   color: var(--fg);
 }
+.tag .tag-label {
+  margin-left: 4px;
+  color: var(--muted);
+}
 .palette-free {
   display: flex;
   gap: 4px;

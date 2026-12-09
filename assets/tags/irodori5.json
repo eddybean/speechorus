@@ -1,0 +1,912 @@
+{
+  "id": "irodori5",
+  "syntax": "brackets",
+  "ascii": true,
+  "source": "Aratako/Irodori-TTS docs/inference.md, docs/tags.csv, docs/tag_examples.md (MIT)",
+  "license": "MIT License, Copyright (c) 2026 Aratako",
+  "categories": [
+    {
+      "id": "preset",
+      "label": "定番の組み合わせ",
+      "tags": [
+        {
+          "tag": "calm, measured narration",
+          "label": "落ち着いたナレーション",
+          "help": "朗読・地の文の定番"
+        },
+        {
+          "tag": "calm, reflective narrative tone",
+          "label": "回想するような語り",
+          "help": ""
+        },
+        {
+          "tag": "serious, composed narrative tone",
+          "label": "真剣で落ち着いた語り",
+          "help": ""
+        },
+        {
+          "tag": "serious, dramatic narration",
+          "label": "緊迫したナレーション",
+          "help": ""
+        },
+        {
+          "tag": "calm, matter-of-fact",
+          "label": "淡々と",
+          "help": "事務的・説明的に"
+        },
+        {
+          "tag": "gentle, reassuring",
+          "label": "優しく安心させるように",
+          "help": ""
+        },
+        {
+          "tag": "cheerful, animated",
+          "label": "明るく生き生きと",
+          "help": ""
+        },
+        {
+          "tag": "relaxed, conversational",
+          "label": "くつろいだ会話調",
+          "help": ""
+        },
+        {
+          "tag": "hesitant, shy",
+          "label": "ためらいがちに恥ずかしそうに",
+          "help": ""
+        },
+        {
+          "tag": "playful, teasing",
+          "label": "からかうように",
+          "help": ""
+        },
+        {
+          "tag": "tender, breathy",
+          "label": "優しく吐息まじりに",
+          "help": ""
+        },
+        {
+          "tag": "stern, commanding",
+          "label": "厳しく命令するように",
+          "help": ""
+        },
+        {
+          "tag": "low, tense",
+          "label": "低く張り詰めて",
+          "help": ""
+        },
+        {
+          "tag": "alarmed, urgent shouting",
+          "label": "慌てて叫ぶ",
+          "help": ""
+        }
+      ]
+    },
+    {
+      "id": "narration",
+      "label": "ナレーション",
+      "tags": [
+        {
+          "tag": "measured narration",
+          "label": "落ち着いた朗読",
+          "help": ""
+        },
+        {
+          "tag": "calm narration",
+          "label": "穏やかなナレーション",
+          "help": ""
+        },
+        {
+          "tag": "calm narrative tone",
+          "label": "穏やかな語り口",
+          "help": ""
+        },
+        {
+          "tag": "reflective narration",
+          "label": "回想的なナレーション",
+          "help": ""
+        },
+        {
+          "tag": "authoritative narration",
+          "label": "威厳のあるナレーション",
+          "help": ""
+        }
+      ]
+    },
+    {
+      "id": "emotion",
+      "label": "感情・態度",
+      "tags": [
+        {
+          "tag": "calm",
+          "label": "落ち着いて",
+          "help": ""
+        },
+        {
+          "tag": "cheerful",
+          "label": "明るく",
+          "help": ""
+        },
+        {
+          "tag": "gentle",
+          "label": "優しく",
+          "help": ""
+        },
+        {
+          "tag": "tender",
+          "label": "いとおしげに",
+          "help": ""
+        },
+        {
+          "tag": "warm",
+          "label": "温かく",
+          "help": ""
+        },
+        {
+          "tag": "sweet",
+          "label": "甘く",
+          "help": ""
+        },
+        {
+          "tag": "affectionate",
+          "label": "愛情を込めて",
+          "help": ""
+        },
+        {
+          "tag": "playful",
+          "label": "遊び心たっぷりに",
+          "help": ""
+        },
+        {
+          "tag": "teasing",
+          "label": "からかうように",
+          "help": ""
+        },
+        {
+          "tag": "amused",
+          "label": "面白がって",
+          "help": ""
+        },
+        {
+          "tag": "delighted",
+          "label": "大喜びで",
+          "help": ""
+        },
+        {
+          "tag": "excited",
+          "label": "興奮して",
+          "help": ""
+        },
+        {
+          "tag": "enthusiastic",
+          "label": "熱っぽく",
+          "help": ""
+        },
+        {
+          "tag": "proud",
+          "label": "誇らしげに",
+          "help": ""
+        },
+        {
+          "tag": "smug",
+          "label": "得意げに",
+          "help": ""
+        },
+        {
+          "tag": "confident",
+          "label": "自信たっぷりに",
+          "help": ""
+        },
+        {
+          "tag": "determined",
+          "label": "決意を込めて",
+          "help": ""
+        },
+        {
+          "tag": "relieved",
+          "label": "ほっとして",
+          "help": ""
+        },
+        {
+          "tag": "curious",
+          "label": "興味津々で",
+          "help": ""
+        },
+        {
+          "tag": "serious",
+          "label": "真剣に",
+          "help": ""
+        },
+        {
+          "tag": "solemn",
+          "label": "厳かに",
+          "help": ""
+        },
+        {
+          "tag": "shy",
+          "label": "恥ずかしそうに",
+          "help": ""
+        },
+        {
+          "tag": "flustered",
+          "label": "慌てふためいて",
+          "help": "照れ・動揺"
+        },
+        {
+          "tag": "embarrassed",
+          "label": "照れて",
+          "help": ""
+        },
+        {
+          "tag": "hesitant",
+          "label": "ためらいがちに",
+          "help": ""
+        },
+        {
+          "tag": "nervous",
+          "label": "緊張して",
+          "help": ""
+        },
+        {
+          "tag": "anxious",
+          "label": "不安そうに",
+          "help": ""
+        },
+        {
+          "tag": "surprised",
+          "label": "驚いて",
+          "help": ""
+        },
+        {
+          "tag": "confused",
+          "label": "戸惑って",
+          "help": ""
+        },
+        {
+          "tag": "suspicious",
+          "label": "疑わしげに",
+          "help": ""
+        },
+        {
+          "tag": "apologetic",
+          "label": "申し訳なさそうに",
+          "help": ""
+        },
+        {
+          "tag": "pleading",
+          "label": "懇願するように",
+          "help": ""
+        },
+        {
+          "tag": "desperate",
+          "label": "必死に",
+          "help": ""
+        },
+        {
+          "tag": "sulky",
+          "label": "すねて",
+          "help": ""
+        },
+        {
+          "tag": "pouting",
+          "label": "ふくれっ面で",
+          "help": ""
+        },
+        {
+          "tag": "annoyed",
+          "label": "うんざりして",
+          "help": ""
+        },
+        {
+          "tag": "irritated",
+          "label": "苛立って",
+          "help": ""
+        },
+        {
+          "tag": "frustrated",
+          "label": "悔しそうに",
+          "help": ""
+        },
+        {
+          "tag": "angry",
+          "label": "怒って",
+          "help": ""
+        },
+        {
+          "tag": "cold",
+          "label": "冷たく",
+          "help": ""
+        },
+        {
+          "tag": "mocking",
+          "label": "嘲るように",
+          "help": ""
+        },
+        {
+          "tag": "disgusted",
+          "label": "嫌悪して",
+          "help": ""
+        },
+        {
+          "tag": "stern",
+          "label": "厳しく",
+          "help": ""
+        },
+        {
+          "tag": "commanding",
+          "label": "命令口調で",
+          "help": ""
+        },
+        {
+          "tag": "fearful",
+          "label": "怯えて",
+          "help": ""
+        },
+        {
+          "tag": "panicked",
+          "label": "パニックで",
+          "help": ""
+        },
+        {
+          "tag": "tense",
+          "label": "張り詰めて",
+          "help": ""
+        },
+        {
+          "tag": "urgent",
+          "label": "切迫して",
+          "help": ""
+        },
+        {
+          "tag": "tearful",
+          "label": "涙声で",
+          "help": ""
+        },
+        {
+          "tag": "sorrowful",
+          "label": "悲しげに",
+          "help": ""
+        },
+        {
+          "tag": "melancholic",
+          "label": "物憂げに",
+          "help": ""
+        },
+        {
+          "tag": "wistful",
+          "label": "切なげに",
+          "help": ""
+        },
+        {
+          "tag": "nostalgic",
+          "label": "懐かしそうに",
+          "help": ""
+        },
+        {
+          "tag": "weary",
+          "label": "疲れきって",
+          "help": ""
+        },
+        {
+          "tag": "sleepy",
+          "label": "眠そうに",
+          "help": ""
+        },
+        {
+          "tag": "seductive",
+          "label": "誘うように",
+          "help": ""
+        }
+      ]
+    },
+    {
+      "id": "manner",
+      "label": "声質・話し方",
+      "tags": [
+        {
+          "tag": "soft",
+          "label": "柔らかく",
+          "help": ""
+        },
+        {
+          "tag": "quiet",
+          "label": "静かに",
+          "help": ""
+        },
+        {
+          "tag": "hushed",
+          "label": "ひそひそと",
+          "help": ""
+        },
+        {
+          "tag": "loud",
+          "label": "大きな声で",
+          "help": ""
+        },
+        {
+          "tag": "shouting",
+          "label": "叫んで",
+          "help": ""
+        },
+        {
+          "tag": "breathy",
+          "label": "吐息まじりに",
+          "help": ""
+        },
+        {
+          "tag": "breathless",
+          "label": "息を切らして",
+          "help": ""
+        },
+        {
+          "tag": "strained",
+          "label": "力んで",
+          "help": ""
+        },
+        {
+          "tag": "trembling",
+          "label": "震える声で",
+          "help": ""
+        },
+        {
+          "tag": "shaky",
+          "label": "声を震わせて",
+          "help": ""
+        },
+        {
+          "tag": "quivering",
+          "label": "わななくように",
+          "help": ""
+        },
+        {
+          "tag": "husky",
+          "label": "ハスキーに",
+          "help": ""
+        },
+        {
+          "tag": "raspy",
+          "label": "かすれ声で",
+          "help": ""
+        },
+        {
+          "tag": "muffled",
+          "label": "こもった声で",
+          "help": ""
+        },
+        {
+          "tag": "crying",
+          "label": "泣きながら",
+          "help": ""
+        },
+        {
+          "tag": "choked",
+          "label": "声を詰まらせて",
+          "help": ""
+        },
+        {
+          "tag": "laughing through speech",
+          "label": "笑いながら話す",
+          "help": ""
+        },
+        {
+          "tag": "giggling",
+          "label": "くすくす笑いながら",
+          "help": ""
+        },
+        {
+          "tag": "sing-song",
+          "label": "歌うように",
+          "help": ""
+        },
+        {
+          "tag": "animated",
+          "label": "生き生きと",
+          "help": ""
+        },
+        {
+          "tag": "energetic",
+          "label": "元気よく",
+          "help": ""
+        },
+        {
+          "tag": "lively",
+          "label": "快活に",
+          "help": ""
+        },
+        {
+          "tag": "relaxed",
+          "label": "リラックスして",
+          "help": ""
+        },
+        {
+          "tag": "conversational",
+          "label": "会話調で",
+          "help": ""
+        },
+        {
+          "tag": "casual",
+          "label": "くだけた調子で",
+          "help": ""
+        },
+        {
+          "tag": "polite",
+          "label": "丁寧に",
+          "help": ""
+        },
+        {
+          "tag": "formal",
+          "label": "改まって",
+          "help": ""
+        },
+        {
+          "tag": "intimate",
+          "label": "親密に",
+          "help": "耳元・近距離"
+        },
+        {
+          "tag": "dramatic",
+          "label": "芝居がかって",
+          "help": ""
+        }
+      ]
+    },
+    {
+      "id": "breath",
+      "label": "呼吸",
+      "tags": [
+        {
+          "tag": "soft inhalation",
+          "label": "そっと息を吸う",
+          "help": ""
+        },
+        {
+          "tag": "soft inhale",
+          "label": "軽く吸う",
+          "help": ""
+        },
+        {
+          "tag": "sharp inhale",
+          "label": "鋭く息を吸う",
+          "help": ""
+        },
+        {
+          "tag": "quick inhale",
+          "label": "さっと吸う",
+          "help": ""
+        },
+        {
+          "tag": "audible inhalation",
+          "label": "聞こえるように吸う",
+          "help": ""
+        },
+        {
+          "tag": "audible breath",
+          "label": "息づかい",
+          "help": ""
+        },
+        {
+          "tag": "soft breath",
+          "label": "小さな息",
+          "help": ""
+        },
+        {
+          "tag": "soft exhale",
+          "label": "そっと息を吐く",
+          "help": ""
+        },
+        {
+          "tag": "shaky breath",
+          "label": "震える息",
+          "help": ""
+        },
+        {
+          "tag": "shaky inhale",
+          "label": "震えながら吸う",
+          "help": ""
+        },
+        {
+          "tag": "panting",
+          "label": "息切れ",
+          "help": ""
+        },
+        {
+          "tag": "breathy panting",
+          "label": "荒い吐息",
+          "help": ""
+        }
+      ]
+    },
+    {
+      "id": "sigh",
+      "label": "ため息・息をのむ",
+      "tags": [
+        {
+          "tag": "soft sigh",
+          "label": "小さなため息",
+          "help": ""
+        },
+        {
+          "tag": "breathy sigh",
+          "label": "吐息のため息",
+          "help": ""
+        },
+        {
+          "tag": "soft breathy sigh",
+          "label": "柔らかなため息",
+          "help": ""
+        },
+        {
+          "tag": "long breathy sigh",
+          "label": "長いため息",
+          "help": ""
+        },
+        {
+          "tag": "weary sigh",
+          "label": "疲れたため息",
+          "help": ""
+        },
+        {
+          "tag": "exasperated sigh",
+          "label": "呆れたため息",
+          "help": ""
+        },
+        {
+          "tag": "relieved sigh",
+          "label": "安堵のため息",
+          "help": ""
+        },
+        {
+          "tag": "gasp",
+          "label": "息をのむ",
+          "help": ""
+        },
+        {
+          "tag": "sharp gasp",
+          "label": "はっと息をのむ",
+          "help": ""
+        },
+        {
+          "tag": "quick gasp",
+          "label": "短く息をのむ",
+          "help": ""
+        },
+        {
+          "tag": "startled gasp",
+          "label": "驚いて息をのむ",
+          "help": ""
+        },
+        {
+          "tag": "shaky gasp",
+          "label": "震えて息をのむ",
+          "help": ""
+        },
+        {
+          "tag": "breathy gasp",
+          "label": "吐息まじりに息をのむ",
+          "help": ""
+        }
+      ]
+    },
+    {
+      "id": "laugh",
+      "label": "笑い",
+      "tags": [
+        {
+          "tag": "soft breathy giggle",
+          "label": "くすくす笑い",
+          "help": ""
+        },
+        {
+          "tag": "soft giggle",
+          "label": "小さく笑う",
+          "help": ""
+        },
+        {
+          "tag": "giggle",
+          "label": "くすっと笑う",
+          "help": ""
+        },
+        {
+          "tag": "breathy chuckle",
+          "label": "息で笑う",
+          "help": ""
+        },
+        {
+          "tag": "soft breathy chuckle",
+          "label": "ふっと笑う",
+          "help": ""
+        },
+        {
+          "tag": "chuckle",
+          "label": "含み笑い",
+          "help": ""
+        },
+        {
+          "tag": "soft chuckle",
+          "label": "小さな含み笑い",
+          "help": ""
+        },
+        {
+          "tag": "laughing",
+          "label": "笑う",
+          "help": ""
+        }
+      ]
+    },
+    {
+      "id": "pause",
+      "label": "間",
+      "tags": [
+        {
+          "tag": "pause",
+          "label": "間",
+          "help": ""
+        },
+        {
+          "tag": "brief pause",
+          "label": "短い間",
+          "help": ""
+        },
+        {
+          "tag": "short pause",
+          "label": "少しの間",
+          "help": ""
+        },
+        {
+          "tag": "long pause",
+          "label": "長い間",
+          "help": ""
+        },
+        {
+          "tag": "tense pause",
+          "label": "張り詰めた間",
+          "help": ""
+        },
+        {
+          "tag": "hesitant pause",
+          "label": "ためらいの間",
+          "help": ""
+        }
+      ]
+    },
+    {
+      "id": "sound",
+      "label": "その他の音",
+      "tags": [
+        {
+          "tag": "sniffle",
+          "label": "鼻をすする",
+          "help": ""
+        },
+        {
+          "tag": "sniff",
+          "label": "鼻を鳴らす",
+          "help": ""
+        },
+        {
+          "tag": "lip smack",
+          "label": "リップノイズ",
+          "help": ""
+        },
+        {
+          "tag": "mouth click",
+          "label": "舌打ち・口の音",
+          "help": "まれ。結果が揺れやすい"
+        },
+        {
+          "tag": "throat clear",
+          "label": "咳払い",
+          "help": "まれ。結果が揺れやすい"
+        },
+        {
+          "tag": "coughing",
+          "label": "咳",
+          "help": "まれ。結果が揺れやすい"
+        },
+        {
+          "tag": "yawning",
+          "label": "あくび",
+          "help": "まれ。結果が揺れやすい"
+        },
+        {
+          "tag": "whimper",
+          "label": "すすり泣く声",
+          "help": ""
+        },
+        {
+          "tag": "sob",
+          "label": "しゃくり上げ",
+          "help": ""
+        },
+        {
+          "tag": "humming",
+          "label": "ハミング",
+          "help": "まれ"
+        }
+      ]
+    },
+    {
+      "id": "scoped",
+      "label": "スコープタグ（範囲）",
+      "scoped": true,
+      "tags": [
+        {
+          "tag": "soft",
+          "label": "柔らかく静かに",
+          "help": "選択範囲（無ければ行全体）を <soft>…</soft> で囲む"
+        },
+        {
+          "tag": "whisper",
+          "label": "ささやき",
+          "help": "<whisper>…</whisper>"
+        },
+        {
+          "tag": "slow",
+          "label": "ゆっくり",
+          "help": "<slow>…</slow>。長さの予測にも効く"
+        },
+        {
+          "tag": "fast",
+          "label": "速く",
+          "help": "<fast>…</fast>。長さの予測にも効く"
+        },
+        {
+          "tag": "forceful",
+          "label": "力強く・大声で",
+          "help": "<forceful>…</forceful>"
+        },
+        {
+          "tag": "emphasis",
+          "label": "強調",
+          "help": "一語・短い句を <emphasis>…</emphasis>"
+        },
+        {
+          "tag": "stress",
+          "label": "強勢",
+          "help": "一語を <stress>…</stress>。最も効きにくい"
+        }
+      ]
+    },
+    {
+      "id": "nsfw",
+      "label": "NSFW",
+      "nsfw": true,
+      "tags": [
+        {
+          "tag": "breathy moan",
+          "label": "吐息まじりの喘ぎ",
+          "help": ""
+        },
+        {
+          "tag": "soft moan",
+          "label": "小さな喘ぎ",
+          "help": ""
+        },
+        {
+          "tag": "moaning",
+          "label": "喘ぎ声",
+          "help": ""
+        },
+        {
+          "tag": "breathy panting",
+          "label": "荒い吐息",
+          "help": ""
+        },
+        {
+          "tag": "kissing sound",
+          "label": "キス音",
+          "help": ""
+        },
+        {
+          "tag": "sultry",
+          "label": "艶っぽく",
+          "help": ""
+        },
+        {
+          "tag": "wet mouth sounds",
+          "label": "水音（口）",
+          "help": ""
+        }
+      ]
+    }
+  ]
+}

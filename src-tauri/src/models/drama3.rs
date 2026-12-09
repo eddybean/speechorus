@@ -81,16 +81,12 @@ impl ModelAdapter for Drama3Adapter {
                 0.1,
                 "チャンクごとの最大長（超えると打ち切り）",
             ),
-            OptionSpec {
-                name: "experts_on_cpu",
-                label: "CPUへのエキスパート退避を許可",
-                kind: "bool",
-                default: json!(true),
-                min: None,
-                max: None,
-                step: None,
-                help: "false にするとGPUに載り切らない場合は拒否",
-            },
+            OptionSpec::flag(
+                "experts_on_cpu",
+                "CPUへのエキスパート退避を許可",
+                true,
+                "false にするとGPUに載り切らない場合は拒否",
+            ),
         ]
     }
     fn default_env(&self) -> Vec<(String, String)> {

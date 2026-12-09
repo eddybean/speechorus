@@ -32,6 +32,40 @@ pub(crate) fn strip_bracket_cues(text: &str) -> (String, usize) {
     (out.trim().to_string(), removed)
 }
 
+/// The start of an Irodori `synthesize`: the text, the voice (`none` without a file) and the seed.
+pub(super) fn base_message(req: &LineRequest, text: String) -> Map<String, Value> {
+    let mut msg = Map::new();
+    msg.insert("type".into(), "synthesize".into());
+    msg.insert("text".into(), text.into());
+    msg.insert("voice".into(), Value::from(req.voice.clone().unwrap_or_else(|| "none".into())));
+    if let Some(s) = req.seed {
+        msg.insert("seed".into(), s.into());
+    }
+    msg
+}
+
+/// The rest of an Irodori `synthesize`: a non-empty `instructions`, `seconds` over `duration_scale` (they contradict
+/// each other) and the options the schema knows. Returns the warnings for the options dropped.
+pub(super) fn finish_request(
+    schema: &[OptionSpec],
+    mut opts: Map<String, Value>,
+    msg: &mut Map<String, Value>,
+    model: &str,
+) -> Vec<String> {
+    if let Some(s) = opts.remove("instructions").as_ref().and_then(Value::as_str).map(str::trim) {
+        if !s.is_empty() {
+            msg.insert("instructions".into(), s.into());
+        }
+    }
+    if opts.get("seconds").is_some_and(|v| !v.is_null()) {
+        opts.remove("duration_scale");
+    }
+    apply_options(schema, &opts, msg)
+        .into_iter()
+        .map(|d| format!("{model} は `{d}` を受け付けないため無視しました"))
+        .collect()
+}
+
 impl ModelAdapter for IrodoriAdapter {
     fn id(&self) -> &'static str {
         "irodori"
@@ -70,16 +104,7 @@ impl ModelAdapter for IrodoriAdapter {
                 "予測長に掛ける（secondsとは併用不可）",
             ),
             OptionSpec::num("seconds", "固定秒数", "float", Value::Null, 0.5, 30.0, 0.1, "予測の代わりに長さを固定"),
-            OptionSpec {
-                name: "keep_tail",
-                label: "末尾を残す",
-                kind: "bool",
-                default: json!(false),
-                min: None,
-                max: None,
-                step: None,
-                help: "無音で切らず全長を残す",
-            },
+            OptionSpec::flag("keep_tail", "末尾を残す", false, "無音で切らず全長を残す"),
             OptionSpec::num("cfg_scale_text", "CFG テキスト", "float", json!(3.0), 0.0, 10.0, 0.1, "通常版/Largeのみ"),
             OptionSpec::num("cfg_scale_speaker", "CFG 話者", "float", json!(5.0), 0.0, 10.0, 0.1, "通常版/Largeのみ"),
             OptionSpec::num(
@@ -100,34 +125,18 @@ impl ModelAdapter for IrodoriAdapter {
         if text.is_empty() {
             return Err(AdapterError::EmptyText);
         }
-        let mut msg = Map::new();
-        msg.insert("type".into(), "synthesize".into());
-        msg.insert("text".into(), text.into());
-        msg.insert("voice".into(), Value::from(req.voice.clone().unwrap_or_else(|| "none".into())));
-        if let Some(s) = req.seed {
-            msg.insert("seed".into(), s.into());
-        }
+        let mut msg = base_message(req, text);
         let mut warnings = Vec::new();
         if removed > 0 {
             warnings.push(format!(
                 "Irodori は [..] タグを読まないため {removed} 個を取り除きました（絵文字タグを使ってください）"
             ));
         }
-        let mut opts = req.options.clone();
-        if let Some(i) = opts.remove("instructions") {
-            if let Some(s) = i.as_str().filter(|s| !s.trim().is_empty()) {
-                msg.insert("instructions".into(), s.trim().into());
-            }
-        }
+        warnings.extend(finish_request(&self.option_schema(), req.options.clone(), &mut msg, "Irodori"));
+        // The cast's description is the caption, and wins over the `instructions` option.
         if let Some(p) = req.design_prompt.as_deref().map(str::trim).filter(|p| !p.is_empty()) {
             msg.insert("instructions".into(), p.into());
         }
-        // `seconds` and `duration_scale` contradict each other; `seconds` wins.
-        if opts.get("seconds").map(|v| !v.is_null()).unwrap_or(false) {
-            opts.remove("duration_scale");
-        }
-        let dropped = apply_options(&self.option_schema(), &opts, &mut msg);
-        warnings.extend(dropped.into_iter().map(|d| format!("Irodori は `{d}` を受け付けないため無視しました")));
         Ok(BuiltRequest { msg, warnings })
     }
     fn prepare_voice(&self, b: &VoiceBuild) -> Result<Vec<String>, AdapterError> {

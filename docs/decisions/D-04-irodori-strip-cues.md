@@ -2,6 +2,7 @@
 
 - **Status**: Accepted (2026-11-26)
 - **Code**: `src-tauri/src/models/irodori.rs`
+- **Scope**: Irodori-TTS v4 only. v5 reads `[..]` tags and keeps them ([D-62](D-62-irodori-v5-adapter.md)).
 
 ## Context
 

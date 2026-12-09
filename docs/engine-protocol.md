@@ -78,3 +78,21 @@ Driven through the real GUI (`speechorus.exe` release build) over the WebView2 D
 | Save `.vsproj` → reopen | takes copied to `e2e.takes/`; the reopened project matches the saved one |
 | Switch to Irodori-TTS-mf from the toolbar | ready in 4.7 s; the palette switches to emoji; `🤭ふふ、[笑い]そうなんだ。😮‍💨` + instructions + speed 1.2 → 48 kHz take; the `[笑い]` cue is stripped with a notice; a Drama-3 voice is flagged as not for this model |
 | **GUI memory** (Drama-3 resident, after all of the above) | `speechorus.exe` working set **28.7 MB** (private 6.7 MB). The WebView2 child processes are separate (renderer about 110–140 MB working set each, GPU process 143 MB) and `speech.exe` 113 MB working set (the model lives in VRAM) |
+
+## Irodori-TTS v5 (speech.cpp 0.15.0)
+
+Checked on 2026-12-09 on the same machine with the official `speech-0.15.0-windows-x64-vulkan.zip` (SHA-256
+`4322a98d…47947ed`, checked against `SHA256SUMS`) and `Irodori-TTS-1.3B-v5-Q8_0.gguf` (`speech pull irodori-tts-v5`,
+1,658,369,632 B). Protocol is still 4.
+
+- The worker reports `architecture: irodori-tts` as for v4, `max_text_tokens` 1024, and adds the options
+  `voice_caption`, `cfg_scale_voice_caption`, `cfg_min_t_voice_caption`, `cfg_min_t_instructions`, `cfg_scale_tag`,
+  `cfg_min_t_tag` and `original_text`; `steps` defaults to 40 and `cfg_scale_instructions` to 5.
+- A `.voice.gguf` made with `speech voice irodori-tts-mf` loads with `add_voice` and speaks: v4 and v5 share voices.
+- `voice_caption` with a voice other than `none` → `invalid_argument` naming `voice_caption`. Japanese `[..]` cues and
+  emoji are not errors; they are read by v5's normalizer.
+- Worker start → `ready`: 4.3 s from the toolbar's path (file in the OS cache). Two requests (`voice none` with a voice
+  caption): a tagged sentence with `<whisper>` and a style caption → 6.8 s take; a paragraph of 7 sentences with tags →
+  one 40.3 s take. The whole `real_engine.rs` run (an Irodori-mf start and take, then the v5 start and both takes) took
+13.6 s (`VS_IRODORI_MODEL=irodori-tts-mf VS_IRODORI5_MODEL=irodori-tts-v5`).
+- Not used yet: continuing a recording (`chunk`s before `synthesize`, `original_text`; issue #70).

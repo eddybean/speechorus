@@ -71,6 +71,31 @@
       ]
     },
     {
+      "id": "irodori-tts-v5",
+      "name": "Irodori-TTS v5 Small",
+      "task": "synthesis",
+      "adapter": "irodori5",
+      "description": "Irodori-TTS の v5（40 ステップ）。英語の [..] タグとスコープタグ（<whisper> など）、声の説明と話し方の説明、1 行で最大 60 秒。v4 のボイスをそのまま使える。speech.cpp 0.15.0 以上が必要。",
+      "source": { "kind": "speechPull", "name": "irodori-tts-v5" },
+      "license": {
+        "name": "MIT",
+        "url": "https://huggingface.co/Aratako/Irodori-TTS-v5-Small",
+        "summary": "MIT License。配布元のモデルカードは、本人の同意のない声のクローンやなりすまし、誤情報の生成を禁じる倫理上の制限を定めています。",
+        "requiresConsent": false
+      },
+      "env": {},
+      "device": "Vulkan0",
+      "defaultVariant": "q8_0",
+      "variants": [
+        {
+          "id": "q8_0",
+          "label": "Q8_0",
+          "vramBytes": 2100000000,
+          "files": [{ "name": "Irodori-TTS-1.3B-v5-Q8_0.gguf", "size": 1658369632, "sha256": "", "role": "model" }]
+        }
+      ]
+    },
+    {
       "id": "irodori-tts-mf",
       "name": "Irodori-TTS v4.1 Small-MF",
       "task": "synthesis",
